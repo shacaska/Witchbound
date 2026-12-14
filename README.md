@@ -36,5 +36,5 @@ Progress saves automatically in the browser you're using. Use **⚙ → Export s
 
 - `index.html`: the whole app (HTML, CSS and JS in one file, no build step, no dependencies)
 - `manifest.webmanifest` + `icon-*.png`: let you install it to the home screen
-- `img/`: map of Coven Cove, Reni's portrait and the familiar
+- `img/`: map of Coven Cove, plus every Reni and familiar sticker portrait (tap a portrait in the app to change it)
 - `sw.js`: offline support (network-first, so updates you push show up next time you're online)
