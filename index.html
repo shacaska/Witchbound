@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1020">
+<meta name="description" content="Digital player sheets for the Witchbound board game — no pencil required.">
+<title>Witchbound Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --night:#1a1020; --plum:#2b1b30; --plum2:#3d2845;
+  --parch:#f5efe1; --parch2:#e7dbc0; --paper:#fffdf7;
+  --ink:#2b2130; --muted:#6f6170; --gold:#b08d57; --bronze:#7b5a3a;
+  --heart:#7d2331; --magic:#22285a; --luck:#1d4a3a; --energy:#1d3c8f;
+  --danger:#9b2c2c;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Noto Serif","Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  background:var(--plum) radial-gradient(ellipse at top, #3d2845 0%, var(--plum) 45%, var(--night) 100%) fixed;
+  min-height:100vh; padding-bottom:calc(76px + var(--safe-b));
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink)}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:rgba(26,16,32,.94);border-bottom:1px solid rgba(176,141,87,.5);backdrop-filter:blur(6px)}
+.brand{color:var(--parch);letter-spacing:.14em;text-transform:uppercase;font-size:.95rem}
+.brand .sigil{color:var(--gold);margin-right:4px}
+.brand small{color:var(--gold);letter-spacing:.08em;text-transform:none;font-style:italic;margin-left:6px}
+.iconbtn{background:none;border:1px solid rgba(176,141,87,.6);color:var(--parch);border-radius:10px;width:40px;height:36px;font-size:1.15rem}
+
+main{max-width:760px;margin:0 auto;padding:6px 12px 20px}
+
+/* cards */
+.card{background:var(--parch);border:1px solid var(--gold);border-radius:14px;padding:16px 14px 14px;margin:22px 0 0;
+  box-shadow:inset 0 0 0 4px var(--parch),inset 0 0 0 5px rgba(176,141,87,.35),0 6px 18px rgba(0,0,0,.35)}
+.banner{display:flex;justify-content:center;margin:-30px 0 10px}
+.banner span{background:var(--night);color:var(--parch);letter-spacing:.14em;text-transform:uppercase;font-size:.88rem;font-weight:700;
+  padding:7px 22px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);
+  box-shadow:0 0 0 1px var(--gold)}
+.banner em{font-style:normal;color:var(--gold);margin-left:8px;letter-spacing:.04em}
+.sub{margin:0 0 10px;text-align:center;font-size:.85rem;color:var(--muted);font-style:italic}
+.mini{margin:18px 0 8px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--bronze);text-align:center}
+.hint{margin:6px 0 0;font-size:.8rem;color:var(--muted)}
+.center{text-align:center}
+
+/* stats */
+.stat{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--parch2)}
+.stat:last-of-type{border-bottom:none}
+.stat-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#f4ead6;
+  box-shadow:0 0 0 2px var(--parch),0 0 0 3px var(--gold)}
+.stat-icon svg{width:24px;height:24px;fill:currentColor}
+.stat-hearts .stat-icon{background:var(--heart)} .stat-magic .stat-icon{background:var(--magic)}
+.stat-luck .stat-icon{background:var(--luck)} .stat-energy .stat-icon{background:var(--energy)}
+.stat-label{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+.stat-label .num{letter-spacing:0;color:var(--muted);font-weight:400}
+
+.track{display:inline-flex;gap:8px;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#c9b490,#efe5d0)}
+.bub{width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#fff;padding:0;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.3);transition:transform .08s}
+.bub:active{transform:scale(.9)}
+.bub.on{border-color:#fff}
+.hearts .bub.on{background:var(--heart)} .magic .bub.on{background:var(--magic)}
+.luck .bub.on{background:var(--luck)} .energy .bub.on{background:var(--energy)}
+.qty{gap:5px;padding:4px 7px;background:linear-gradient(90deg,#a98559,#7b5a3a)}
+.qty .bub{width:22px;height:22px}
+.qty .bub.on{background:var(--night)}
+.bub.locked{background:repeating-linear-gradient(45deg,#b9b0a6 0 3px,#ded6cc 3px 6px);opacity:.7;cursor:not-allowed;box-shadow:none}
+
+.btn{background:var(--plum2);color:var(--parch);border:1px solid rgba(176,141,87,.6);border-radius:10px;padding:10px 14px}
+.btn.small{padding:6px 12px;font-size:.85rem;margin-top:8px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.danger{background:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* conditions */
+.conds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cond{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--paper);border:1px solid var(--parch2);border-radius:12px;padding:10px}
+.cond .ring{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--bronze);margin-top:2px}
+.cond b{display:block;letter-spacing:.1em;text-transform:uppercase;font-size:.82rem}
+.cond small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px;line-height:1.3}
+.cond.on{background:#2b1b30;color:var(--parch);border-color:var(--gold)}
+.cond.on .ring{background:#7fbf6a;border-color:#fff}
+.cond.on small{color:#d6c9b4}
+.cond[data-k="jinxed"].on .ring{background:#c89bd8}
+
+/* coins */
+.coins{display:flex;justify-content:center;align-items:center;gap:10px}
+.coins button{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:var(--paper);font-size:1.4rem;line-height:1}
+.coins input{width:6rem;text-align:center;font-size:1.6rem;padding:6px;border:1px solid var(--gold);border-radius:12px;background:var(--paper)}
+
+.field{display:flex;flex-direction:column;gap:4px;margin:4px 0 10px}
+.field span{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--bronze)}
+.field input,.field textarea{border:1px solid var(--gold);border-radius:10px;padding:9px 10px;background:var(--paper)}
+
+/* slots */
+.slot{position:relative;display:flex;align-items:center;gap:8px;padding:6px;margin:8px 0;background:var(--paper);border:1px solid var(--parch2);border-radius:10px}
+.slot input{border:none;background:transparent;padding:8px 6px;min-width:0}
+.slot input:focus,.quest input:focus,.quest textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-radius:6px}
+.slot .code{flex:none;width:2.9rem;text-align:center;border:1.5px solid var(--gold);border-radius:8px;background:#fff;font-weight:700}
+.slot .name{flex:1}
+.slot .track{flex:none}
+.dmg{flex:none;display:flex;align-items:center;gap:4px;font-size:.78rem;font-style:italic;color:var(--muted);padding-right:4px}
+.dmg input{width:18px;height:18px;accent-color:var(--danger)}
+.slot.damaged{background:#f2e1dc;border-color:#d8b3aa}
+.slot.damaged .name{text-decoration:line-through;color:var(--muted)}
+.slot.dup{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.slot.dup::after{content:"Same item in another space";position:absolute;right:10px;top:-9px;background:var(--danger);color:#fff;font-size:.66rem;padding:1px 7px;border-radius:6px}
+
+.basics{display:flex;justify-content:center;gap:16px}
+.basic{display:flex;align-items:center;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden;background:var(--paper)}
+.basic .bn{width:44px;height:48px;display:grid;place-items:center;font-weight:700;font-size:1.2rem;border-right:1.5px solid var(--gold)}
+.basic .bi{width:64px;height:48px;display:grid;place-items:center;font-size:1.5rem;background:linear-gradient(90deg,#c9b490,#efe5d0)}
+
+.rules{background:var(--night);color:var(--parch);border:1px solid rgba(176,141,87,.6);border-radius:14px;padding:14px 16px;margin:22px 0 0;text-align:center}
+.rules h3{margin:0 0 8px;font-size:1.05rem;letter-spacing:.04em}
+.rules p{margin:6px 0;font-size:.88rem;line-height:1.4}
+
+/* keywords */
+.addrow{display:flex;gap:6px}
+.addrow input{flex:1;min-width:0;border:1px solid var(--gold);border-radius:10px;padding:9px 10px;background:var(--paper)}
+.addrow .entry{flex:none;width:5.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--paper);border:1px solid var(--gold);border-radius:999px;padding:4px 4px 4px 12px}
+.chip button{border:none;background:var(--parch2);width:26px;height:26px;border-radius:50%;line-height:1;font-size:1rem}
+.empty{color:var(--muted);font-style:italic;font-size:.88rem;text-align:center;margin:12px 0 4px}
+
+/* quests */
+.quest{display:grid;grid-template-columns:34px 1fr 30px;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--parch2)}
+.quest:last-child{border-bottom:none}
+.quest>div{min-width:0}
+.chk{display:block;padding-top:6px}
+.chk input{appearance:none;-webkit-appearance:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--bronze);background:#fff;margin:0;display:grid;place-items:center}
+.chk input:checked{background:var(--plum)}
+.chk input:checked::after{content:"✓";color:var(--parch);font-size:.95rem}
+.qrow{display:flex;gap:6px}
+.quest input,.quest textarea{border:1px solid transparent;border-bottom-color:var(--parch2);background:transparent;padding:6px 4px;min-width:0}
+.quest .qname{flex:1;font-weight:700}
+.quest .qentry{width:5rem;text-align:center;border:1px solid var(--parch2);border-radius:8px}
+.quest textarea{width:100%;resize:none;overflow:hidden;font-size:16px;margin-top:4px;color:var(--muted)}
+.quest.done .qname{text-decoration:line-through;color:var(--muted)}
+.x{border:none;background:none;font-size:1.3rem;color:var(--muted);padding:6px 0}
+
+/* letters */
+.letters{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.let{aspect-ratio:1;border-radius:50%;border:2px solid var(--gold);background:#fff;font-weight:700;font-size:1rem;max-width:52px;justify-self:center;width:100%}
+.let.on{background:var(--plum);color:var(--parch);border-color:var(--plum)}
+.callout{margin:14px 0 0;text-align:center;font-size:.9rem}
+.callout b{letter-spacing:.06em}
+
+/* art */
+.portrait{display:flex;justify-content:center;margin:2px 0 4px}
+.portrait img{width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 3px var(--parch),0 0 0 4px var(--gold),0 6px 16px rgba(0,0,0,.25)}
+.famhead{display:flex;align-items:center;gap:14px}
+.famhead img{flex:none;width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 2px var(--parch),0 0 0 3px var(--gold)}
+.famhead .field{flex:1;margin:0}
+.map{display:block;position:relative;margin:16px 0 0;border-radius:14px;overflow:hidden;border:1px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.map img{display:block;width:100%;height:auto}
+.map span{position:absolute;right:8px;bottom:8px;background:rgba(26,16,32,.8);color:var(--parch);font-size:.72rem;padding:3px 8px;border-radius:8px}
+
+/* island */
+.welcome{text-align:center;color:var(--parch);margin:18px 0 0}
+.welcome small{display:block;font-style:italic;color:#cdbfa5}
+.welcome strong{display:block;font-size:2rem;font-style:italic;font-weight:400;letter-spacing:.02em;color:#fff}
+.broom{display:grid;grid-template-columns:34px 1fr 1.6fr;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--parch2)}
+.broom:last-child{border-bottom:none}
+.bnum{width:30px;height:30px;border-radius:50%;background:var(--night);color:var(--parch);display:grid;place-items:center;font-size:.85rem;align-self:center}
+.broom label{display:flex;flex-direction:column;gap:2px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--bronze)}
+.broom label{min-width:0}
+.broom input,.broom textarea{width:100%;border:1px solid var(--parch2);border-radius:8px;background:var(--paper);padding:7px 8px;min-width:0}
+.broom textarea{grid-column:2 / -1;resize:none;overflow:hidden}
+textarea.notes{width:100%;min-height:160px;border:1px solid var(--parch2);border-radius:10px;background:var(--paper);padding:10px;resize:vertical}
+
+/* nav */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);
+  background:var(--night);border-top:1px solid rgba(176,141,87,.6);padding-bottom:var(--safe-b)}
+.tabs button{background:none;border:none;color:#bfb09a;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;border-top:2px solid transparent}
+.tabs button span{font-size:1.25rem;letter-spacing:0}
+.tabs button[aria-current="page"]{color:#fff;border-top-color:var(--gold);background:rgba(176,141,87,.12)}
+
+/* toast + modal */
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--night);color:var(--parch);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;max-width:90vw;text-align:center;
+  transition:opacity .2s,transform .2s;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#modal{position:fixed;inset:0;z-index:30;background:rgba(10,5,12,.7);display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+.dialog{background:var(--parch);border:1px solid var(--gold);border-radius:14px;padding:18px;width:100%;max-width:420px}
+.dialog h3{margin:0 0 10px;letter-spacing:.08em;text-transform:uppercase;font-size:1rem}
+.stack{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.row.end{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+@media (max-width:420px){
+  .conds{grid-template-columns:1fr}
+  .bub{width:30px;height:30px}
+  .letters{gap:6px}
+  .broom{grid-template-columns:30px 1fr 1.3fr}
+}
+@media (min-width:700px){ .tabs{max-width:760px;margin:0 auto;border-left:1px solid rgba(176,141,87,.6);border-right:1px solid rgba(176,141,87,.6);border-radius:14px 14px 0 0} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="sigil">✦</span>Witchbound<small id="brandName"></small></div>
+  <button class="iconbtn" data-act="settings" aria-label="Save and settings">⚙</button>
+</header>
+
+<main id="app"></main>
+
+<nav class="tabs" aria-label="Sheets">
+  <button data-tab="witch"><span>🧙‍♀️</span>Witch</button>
+  <button data-tab="kit"><span>🎒</span>Kit</button>
+  <button data-tab="brew"><span>⚗️</span>Brew</button>
+  <button data-tab="quests"><span>📜</span>Quests</button>
+  <button data-tab="island"><span>🧹</span>Island</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" hidden></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+(() => {
+'use strict';
+
+const KEY = 'witchbound-tracker-v1';
+const LOCATIONS = ['Coven Cove Village', 'Hot Hot Heights', 'Murky Marsh', 'Sinking Shore', 'Weeping Woods'];
+const DISC = 'ABCDEFGHIJKLMNOP'.split('');
+const ACH  = 'ABCDEFGHIJKLMNOPQR'.split('');
+const CAP  = { main: 12, side: 18, keywords: 50 };
+const SLOT_SECTIONS = ['tools', 'spells', 'prompts', 'gifts', 'potions', 'ingredients'];
+
+const ICON = {
+  hearts: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+  magic:  '<svg viewBox="0 0 24 24"><path d="M12 2c.8 5.2 4.8 9.2 10 10-5.2.8-9.2 4.8-10 10-.8-5.2-4.8-9.2-10-10 5.2-.8 9.2-4.8 10-10z"/></svg>',
+  luck:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.3"/><circle cx="12" cy="17" r="4.3"/><circle cx="7" cy="12" r="4.3"/><circle cx="17" cy="12" r="4.3"/></svg>',
+  energy: '<svg viewBox="0 0 24 24"><path d="M13.5 2 4 14h6.5L9 22l10-12.5h-6.5z"/></svg>'
+};
+
+const range = n => Array.from({ length: n }, (_, i) => i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function fresh() {
+  return {
+    v: 1, tab: 'witch',
+    name: 'Reni', hearts: 0, magic: 0, luck: 0, poisoned: false, jinxed: false, coins: 0,
+    familiar: { name: '', energy: 0, code: '', text: '' },
+    tools:   range(3).map(() => ({ code: '', text: '', damaged: false })),
+    spells:  range(4).map(() => ({ code: '', text: '' })),
+    prompts: range(6).map(() => ({ code: '', text: '' })),
+    gifts:   range(2).map(() => ({ code: '', text: '', qty: 0 })),
+    potions:     range(7).map(() => ({ text: '', qty: 0 })),
+    ingredients: range(14).map(() => ({ text: '', qty: 0 })),
+    keywords: [],
+    main: [], side: [],
+    disc: {}, ach: {},
+    broom: range(8).map(() => ({ scene: '', loc: '', details: '' })),
+    notes: ''
+  };
+}
+
+// Merge a saved game onto a fresh template so older saves keep working.
+function merge(base, src) {
+  if (Array.isArray(base)) {
+    if (!Array.isArray(src)) return base;
+    if (base.length && typeof base[0] === 'object') return base.map((b, i) => merge(b, src[i]));
+    return src;
+  }
+  if (base && typeof base === 'object') {
+    if (!src || typeof src !== 'object' || Array.isArray(src)) return base;
+    const out = { ...base };
+    for (const k in src) out[k] = k in base ? merge(base[k], src[k]) : src[k];
+    return out;
+  }
+  return (src === undefined || src === null || typeof src !== typeof base) ? base : src;
+}
+
+let storageOK = true;
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return merge(fresh(), JSON.parse(raw));
+  } catch (e) { storageOK = false; }
+  return fresh();
+}
+let S = load();
+
+let saveTimer;
+function flush() {
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch (e) { storageOK = false; }
+}
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 250); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+window.addEventListener('pagehide', flush);
+
+const getP = p => p.split('.').reduce((o, k) => (o == null ? o : o[k]), S);
+function setP(p, v) {
+  const ks = p.split('.'); const last = ks.pop();
+  const o = ks.reduce((o, k) => o[k], S); o[last] = v;
+}
+
+const maxOf = k => (k === 'hearts' || k === 'magic') ? (S.poisoned ? 3 : 5) : k === 'luck' ? (S.jinxed ? 0 : 5) : 5;
+
+/* ---------- components ---------- */
+function track(path, total, max, cls) {
+  const v = +getP(path) || 0;
+  let h = `<div class="track ${cls}" role="group">`;
+  for (let i = 1; i <= total; i++) {
+    const locked = i > max;
+    h += `<button class="bub${i <= v ? ' on' : ''}${locked ? ' locked' : ''}" data-act="bub" data-path="${path}" data-v="${i}"${locked ? ' disabled' : ''} aria-label="Set to ${i}"></button>`;
+  }
+  return h + '</div>';
+}
+
+function stat(key, label, note = '', extra = '') {
+  return `<div class="stat stat-${key}">
+    <div class="stat-icon">${ICON[key]}</div>
+    <div class="stat-body">
+      <div class="stat-label">${label}<span class="num">${S[key]} / ${maxOf(key)}</span></div>
+      ${track(key, 5, maxOf(key), key)}
+      ${note ? `<p class="hint">${note}</p>` : ''}${extra}
+    </div></div>`;
+}
+
+function slot(path, opts = {}) {
+  const o = getP(path);
+  return `<div class="slot${opts.dmg && o.damaged ? ' damaged' : ''}" data-slot="${path}">
+    ${'code' in o ? `<input class="code" data-bind="${path}.code" value="${esc(o.code)}" placeholder="#" aria-label="Number" inputmode="numeric">` : ''}
+    <input class="name" data-bind="${path}.text" value="${esc(o.text)}" placeholder="${opts.ph || 'Empty'}" aria-label="${opts.ph || 'Item'}">
+    ${opts.qty ? track(path + '.qty', 3, 3, 'qty') : ''}
+    ${opts.dmg ? `<label class="dmg"><input type="checkbox" data-bind="${path}.damaged"${o.damaged ? ' checked' : ''}>Damaged</label>` : ''}
+  </div>`;
+}
+
+function card(title, sub, body, count = '') {
+  return `<section class="card"><h2 class="banner"><span>${title}${count ? `<em>${count}</em>` : ''}</span></h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
+}
+
+function rules(title, lines) {
+  return `<section class="rules"><h3>${title}</h3>${lines.map(l => `<p>${l}</p>`).join('')}</section>`;
+}
+
+function cond(k, label, desc) {
+  return `<button class="cond${S[k] ? ' on' : ''}" data-act="cond" data-k="${k}" aria-pressed="${S[k]}">
+    <span class="ring"></span><span><b>${label}</b><small>${desc}</small></span></button>`;
+}
+
+function letters(key, arr) {
+  return `<div class="letters">${arr.map(L =>
+    `<button class="let${S[key][L] ? ' on' : ''}" data-act="let" data-key="${key}" data-l="${L}" aria-pressed="${!!S[key][L]}">${L}</button>`).join('')}</div>`;
+}
+
+function questList(key) {
+  const list = S[key]; const full = list.length >= CAP[key];
+  const form = `<form class="addrow" data-form="${key}">
+      <input name="qname" placeholder="Quest name" autocomplete="off"${full ? ' disabled' : ''}>
+      <input name="qentry" class="entry" placeholder="Entry" inputmode="numeric" autocomplete="off"${full ? ' disabled' : ''}>
+      <button class="btn"${full ? ' disabled' : ''}>Add</button></form>`;
+  const rows = list.map((q, i) => `<div class="quest${q.done ? ' done' : ''}">
+      <label class="chk"><input type="checkbox" data-bind="${key}.${i}.done"${q.done ? ' checked' : ''} aria-label="Completed"></label>
+      <div>
+        <div class="qrow">
+          <input class="qname" data-bind="${key}.${i}.name" value="${esc(q.name)}" aria-label="Quest name">
+          <input class="qentry" data-bind="${key}.${i}.entry" value="${esc(q.entry)}" placeholder="Entry" inputmode="numeric" aria-label="Entry">
+        </div>
+        <textarea rows="1" data-bind="${key}.${i}.notes" placeholder="Notes">${esc(q.notes)}</textarea>
+      </div>
+      <button class="x" data-act="delq" data-key="${key}" data-i="${i}" aria-label="Remove quest">×</button>
+    </div>`).join('');
+  return form + (rows ? `<div style="margin-top:8px">${rows}</div>` : `<p class="empty">No quests yet.</p>`);
+}
+
+/* ---------- views ---------- */
+const VIEWS = {
+  witch() {
+    return card(esc(S.name || 'Witch'), '',
+        `<div class="portrait"><img src="img/reni.png" alt="Reni"></div>`
+      + stat('hearts', 'Hearts', 'If your Hearts are reduced to 0, read <b>entry 4000</b>.')
+      + stat('magic', 'Magic')
+      + stat('luck', 'Luck', 'Spend one point of Luck to re-roll a single die.',
+          `<button class="btn small" data-act="spendluck"${S.luck > 0 ? '' : ' disabled'}>Spend 1 Luck · re-roll</button>`)
+      + `<h3 class="mini">Conditions</h3><div class="conds">`
+      + cond('poisoned', 'Poisoned', 'While poisoned, your max Hearts and Magic are reduced to 3')
+      + cond('jinxed', 'Jinxed', 'While Jinxed, your max Luck is reduced to 0')
+      + `</div><h3 class="mini">Coins</h3>
+        <div class="coins">
+          <button data-act="coin" data-d="-1" aria-label="One less coin">−</button>
+          <input type="number" min="0" inputmode="numeric" data-bind="coins" data-num value="${S.coins}" aria-label="Coins">
+          <button data-act="coin" data-d="1" aria-label="One more coin">+</button>
+        </div>`)
+    + card('Familiar', '',
+        `<div class="famhead"><img src="img/familiar.png" alt="Familiar">
+           <label class="field"><span>Name</span><input data-bind="familiar.name" value="${esc(S.familiar.name)}" placeholder="Name your familiar"></label></div>
+         <div class="stat stat-energy"><div class="stat-icon">${ICON.energy}</div><div class="stat-body">
+           <div class="stat-label">Energy<span class="num">${S.familiar.energy} / 5</span></div>${track('familiar.energy', 5, 5, 'energy')}</div></div>
+         <p class="sub" style="margin-top:10px">Can be used to interact with POIs &amp; Encounters</p>
+         ${slot('familiar', { ph: 'Familiar ability' })}`);
+  },
+
+  kit() {
+    return card('Basic Actions', 'Can be used to interact with POIs, NPCs &amp; Encounters',
+        `<div class="basics">
+           <div class="basic"><span class="bn">1</span><span class="bi" role="img" aria-label="Eye">👁️</span></div>
+           <div class="basic"><span class="bn">2</span><span class="bi" role="img" aria-label="Hand">✋</span></div>
+         </div>`)
+    + card('Tools', 'Can be used to interact with POIs &amp; Encounters',
+        S.tools.map((_, i) => slot('tools.' + i, { dmg: 1, ph: 'Tool' })).join('')
+        + '<p class="hint center">Damaged Tools cannot be used until they are repaired.</p>')
+    + card('Spells', 'Can be used to interact with POIs &amp; Encounters',
+        S.spells.map((_, i) => slot('spells.' + i, { ph: 'Spell' })).join(''))
+    + card('Prompts', 'Can be used to interact with NPCs',
+        S.prompts.map((_, i) => slot('prompts.' + i, { ph: 'Prompt' })).join(''))
+    + card('Gifts', 'Can be used to interact with POIs, NPCs &amp; Encounters',
+        S.gifts.map((_, i) => slot('gifts.' + i, { qty: 1, ph: 'Gift' })).join(''))
+    + rules('Inventory Rules', [
+        'The bubbles in each space represent the max quantity you can hold of that particular item.',
+        'You cannot carry the same item in multiple spaces.']);
+  },
+
+  brew() {
+    const kws = S.keywords.map((k, i) => ({ k, i })).sort((a, b) => a.k.localeCompare(b.k));
+    return rules('Potion Rules', [
+        'You can only brew a potion after acquiring the Brewing Station Discovery card.',
+        'Potion brewing rules can be found in the rules glossary.',
+        'If you obtain a potion before acquiring these cards, you can still consume it and refer to the card for its effects.',
+        'You may consume a potion at any point during the game.'])
+    + card('Potions', '', S.potions.map((_, i) => slot('potions.' + i, { qty: 1, ph: 'Potion' })).join(''))
+    + card('Ingredients', '', S.ingredients.map((_, i) => slot('ingredients.' + i, { qty: 1, ph: 'Ingredient' })).join(''))
+    + card('Keywords', 'Type to search what you have, or add a new one',
+        `<form class="addrow" data-form="kw"><input name="kw" placeholder="Keyword…" autocomplete="off" autocapitalize="none"><button class="btn"${S.keywords.length >= CAP.keywords ? ' disabled' : ''}>Add</button></form>
+         <div class="chips">${kws.map(({ k, i }) =>
+           `<span class="chip" data-k="${esc(k.toLowerCase())}">${esc(k)}<button data-act="delkw" data-i="${i}" aria-label="Remove ${esc(k)}">×</button></span>`).join('')}</div>
+         ${kws.length ? '' : '<p class="empty">No keywords yet.</p>'}`, `${S.keywords.length}/${CAP.keywords}`);
+  },
+
+  quests() {
+    const n = Object.keys(S.ach).length;
+    return card('Main Quests', '', questList('main'), `${S.main.length}/${CAP.main}`)
+    + card('Side Quests', '', questList('side'), `${S.side.length}/${CAP.side}`)
+    + card('Discoveries', 'If you gain any of the following Discovery cards during play, mark the corresponding bubble. Collect these cards each time you play.', letters('disc', DISC))
+    + card('Achievements', 'If you gain any of the following achievements during play, mark the corresponding bubble.',
+        letters('ach', ACH) + `<p class="callout">Each time you gain 3 Achievements: <b>READ ENTRY 4003</b><br><span class="hint">${n} gained so far</span></p>`);
+  },
+
+  island() {
+    return `<a class="map" href="img/map.jpg" target="_blank" rel="noopener"><img src="img/map.jpg" alt="Map of Coven Cove: Weeping Woods, Murky Marsh, Sinking Shore, Hot Hot Heights and Coven Cove Village"><span>Tap to zoom</span></a>`
+    + card('Broomways', 'If you find a Broomway in your scene, record the scene number, location, and any additional details in one of the spaces below. You can interact with a Broomway to move to any other discovered Broomway.',
+        S.broom.map((b, i) => `<div class="broom">
+          <span class="bnum">${i + 1}</span>
+          <label>Scene<input data-bind="broom.${i}.scene" value="${esc(b.scene)}" inputmode="numeric"></label>
+          <label>Location<input data-bind="broom.${i}.loc" value="${esc(b.loc)}" list="locs" autocomplete="off"></label>
+          <textarea rows="1" data-bind="broom.${i}.details" placeholder="Details">${esc(b.details)}</textarea>
+        </div>`).join('')
+        + `<datalist id="locs">${LOCATIONS.map(l => `<option value="${l}">`).join('')}</datalist>`)
+    + card('Notes', '', `<textarea class="notes" data-bind="notes" placeholder="Anything else worth remembering…">${esc(S.notes)}</textarea>`);
+  }
+};
+
+/* ---------- render ---------- */
+const app = document.getElementById('app');
+function grow(el) { if (el.classList.contains('notes')) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+
+function checkDups() {
+  for (const sec of SLOT_SECTIONS) {
+    const els = [...app.querySelectorAll(`[data-slot^="${sec}."]`)];
+    const names = els.map(el => String(getP(el.dataset.slot).text || '').trim().toLowerCase());
+    els.forEach((el, i) => el.classList.toggle('dup', !!names[i] && names.indexOf(names[i]) !== names.lastIndexOf(names[i])));
+  }
+}
+
+function render() {
+  if (!VIEWS[S.tab]) S.tab = 'witch';
+  app.innerHTML = VIEWS[S.tab]();
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
+  document.getElementById('brandName').textContent = S.name ? '· ' + S.name : '';
+  app.querySelectorAll('textarea').forEach(grow);
+  checkDups();
+}
+
+/* ---------- toast + modal ---------- */
+let toastTimer;
+function toast(msg, ms = 3200) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+const modal = document.getElementById('modal');
+let pending = null;
+function openModal(html) { modal.innerHTML = `<div class="dialog" role="dialog" aria-modal="true">${html}</div>`; modal.hidden = false; }
+function closeModal() { modal.hidden = true; modal.innerHTML = ''; pending = null; }
+function confirmBox(msg, okLabel, fn) {
+  openModal(`<p>${msg}</p><div class="row end"><button class="btn ghost" data-act="close">Cancel</button><button class="btn danger" data-act="ok">${okLabel}</button></div>`);
+  pending = fn;
+}
+function openSettings() {
+  openModal(`<h3>Save &amp; settings</h3>
+    <label class="field"><span>Witch name</span><input data-bind="name" value="${esc(S.name)}"></label>
+    <p class="hint">Everything saves automatically in this browser. Export a save file to back up or move to another device.</p>
+    ${storageOK ? '' : '<p class="hint" style="color:var(--danger)">This browser is blocking storage — export before closing the page.</p>'}
+    <div class="stack">
+      <button class="btn" data-act="export">⬇ Export save file</button>
+      <button class="btn" data-act="import">⬆ Import save file</button>
+      <button class="btn danger" data-act="reset">Start a new game…</button>
+    </div>
+    <div class="row end"><button class="btn ghost" data-act="close">Done</button></div>`);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  if (e.target === modal) { closeModal(); render(); return; }
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { S.tab = tab.dataset.tab; save(); render(); window.scrollTo(0, 0); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const d = b.dataset;
+  switch (d.act) {
+    case 'bub': {
+      const cur = +getP(d.path) || 0, v = +d.v, nv = cur === v ? v - 1 : v;
+      setP(d.path, nv); save(); render();
+      if (d.path === 'hearts' && nv === 0 && cur > 0) toast('💔 Hearts reduced to 0 — read <b>entry 4000</b>', 6000);
+      break;
+    }
+    case 'cond': {
+      const k = d.k; S[k] = !S[k];
+      if (S.poisoned) { S.hearts = Math.min(S.hearts, 3); S.magic = Math.min(S.magic, 3); }
+      if (S.jinxed) S.luck = 0;
+      save(); render(); break;
+    }
+    case 'spendluck':
+      if (S.luck > 0) { S.luck--; save(); render(); toast('🍀 Luck spent — re-roll one die'); }
+      break;
+    case 'coin':
+      S.coins = Math.max(0, (+S.coins || 0) + (+d.d)); save(); render(); break;
+    case 'let': {
+      const on = !S[d.key][d.l];
+      if (on) S[d.key][d.l] = true; else delete S[d.key][d.l];
+      save(); render();
+      if (d.key === 'ach' && on) {
+        const n = Object.keys(S.ach).length;
+        if (n % 3 === 0) toast(`🏆 ${n} Achievements — <b>READ ENTRY 4003</b>`, 6500);
+      }
+      break;
+    }
+    case 'delq': {
+      const q = S[d.key][+d.i];
+      confirmBox(`Remove the quest “${esc(q.name || 'untitled')}”?`, 'Remove', () => { S[d.key].splice(+d.i, 1); save(); render(); });
+      break;
+    }
+    case 'delkw': {
+      const k = S.keywords[+d.i];
+      confirmBox(`Remove the keyword “${esc(k)}”?`, 'Remove', () => { S.keywords.splice(+d.i, 1); save(); render(); });
+      break;
+    }
+    case 'settings': openSettings(); break;
+    case 'close': closeModal(); render(); break;
+    case 'ok': { const fn = pending; closeModal(); if (fn) fn(); break; }
+    case 'export': {
+      flush();
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `witchbound-${(S.name || 'save').replace(/[^\w-]+/g, '_')}-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      break;
+    }
+    case 'import': document.getElementById('importFile').click(); break;
+    case 'reset':
+      confirmBox('Wipe every mark on every sheet and start a new game? Export first if you want a backup.', 'Wipe &amp; start over',
+        () => { S = fresh(); flush(); render(); window.scrollTo(0, 0); toast('Fresh sheets ready ✨'); });
+      break;
+  }
+});
+
+function onBind(el) {
+  const p = el.dataset.bind; if (!p) return;
+  let v = el.type === 'checkbox' ? el.checked : el.value;
+  if ('num' in el.dataset) v = Math.max(0, parseInt(v, 10) || 0);
+  setP(p, v); save();
+  if (el.type === 'checkbox') { render(); return; }
+  if (el.tagName === 'TEXTAREA') grow(el);
+  if (p === 'name') document.getElementById('brandName').textContent = S.name ? '· ' + S.name : '';
+  checkDups();
+}
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.type !== 'checkbox') onBind(el);
+  if (el.name === 'kw') {
+    const q = el.value.trim().toLowerCase();
+    app.querySelectorAll('.chip').forEach(c => { c.style.display = !q || c.dataset.k.includes(q) ? '' : 'none'; });
+  }
+});
+document.addEventListener('change', e => { if (e.target.type === 'checkbox') onBind(e.target); });
+
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-form]'); if (!f) return;
+  e.preventDefault();
+  const k = f.dataset.form;
+  if (k === 'kw') {
+    const v = f.elements.kw.value.trim(); if (!v) return;
+    if (S.keywords.some(x => x.toLowerCase() === v.toLowerCase())) { toast(`You already have “${esc(v)}”`); return; }
+    if (S.keywords.length >= CAP.keywords) { toast('The keyword sheet is full'); return; }
+    S.keywords.push(v); save(); render();
+    app.querySelector('form[data-form="kw"] input').focus();
+    toast(`Keyword added: <b>${esc(v)}</b>`);
+    return;
+  }
+  const name = f.elements.qname.value.trim(), entry = f.elements.qentry.value.trim();
+  if (!name && !entry) return;
+  if (S[k].length >= CAP[k]) { toast('This quest sheet is full'); return; }
+  S[k].push({ name, entry, notes: '', done: false }); save(); render();
+  app.querySelector(`form[data-form="${k}"] input`).focus();
+});
+
+document.getElementById('importFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || typeof data !== 'object' || !('hearts' in data)) throw new Error('not a save');
+    S = merge(fresh(), data); flush(); closeModal(); render(); toast('Save file loaded ✨');
+  } catch (err) { toast('That file isn’t a Witchbound save'); }
+});
+
+render();
+if (!storageOK) toast('This browser is blocking storage — use Export to keep progress', 6000);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:' && window.self === window.top) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+})();
+</script>
+</body>
+</html>
