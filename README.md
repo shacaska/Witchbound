@@ -11,8 +11,12 @@ A pencil-free, eraser-free version of the **Witchbound** player sheets. Open it 
 | **Witch** | Character sheet (left side) | Hearts, Magic and Luck bubbles · Poisoned and Jinxed conditions (they lock the max bubbles automatically) · Coins counter · Familiar name, Energy and ability slot |
 | **Kit** | Character sheet (right side) | Basic Actions 1 and 2 · 3 Tools with a Damaged toggle · 4 Spells · 6 Prompts · 2 Gifts with quantity bubbles |
 | **Brew** | Sheet 2 | 7 Potions and 14 Ingredients with quantity bubbles · Keywords (50), sorted A–Z and searchable as you type |
-| **Quests** | Quest sheets | Main Quests (12) and Side Quests (18) with entry number, notes and completed tick · Discoveries A–P · Achievements A–R |
+| **Quests** | Quest sheets | Main Quests (12) and Side Quests (24) with entry number, notes and completed tick · Discoveries A–P · Achievements A–R |
 | **Island** | Coven Cove map | 8 Broomway records (scene, location, details) · a free notes area |
+
+### Rules where you need them
+
+Every section has a collapsible **Rules** box with the glossary rules that apply to it, such as Action Numbers under Basic Actions, brewing under Potions and quest rules under Quests. The 📖 button in the header opens a searchable reference for the general rules: entries, choices, POIs, NPCs, Encounters, Advantage, dice rolling, multiple players and tips. The rules are paraphrased from the rulebook.
 
 ### Built-in reminders
 
@@ -20,6 +24,9 @@ A pencil-free, eraser-free version of the **Witchbound** player sheets. Open it 
 - Every 3rd Achievement → it tells you to **READ ENTRY 4003**.
 - The same item named in two spaces of one section gets flagged, as the inventory rules don't allow it.
 - **Spend 1 Luck · re-roll** button takes a Luck point off for you.
+- Completing a Main Quest offers to restore Hearts, Magic and Energy. There's also a manual restore button on the Witch tab.
+- You can't spend Coins you don't have.
+- The Island tab has a **Bookmark** field for the scene you stopped in.
 
 ### Saving
 

@@ -155,6 +155,23 @@ main{max-width:760px;margin:0 auto;padding:6px 12px 20px}
 .callout{margin:14px 0 0;text-align:center;font-size:.9rem}
 .callout b{letter-spacing:.06em}
 
+/* rules */
+.hbtns{display:flex;gap:8px}
+.iconbtn[aria-current="page"]{background:rgba(176,141,87,.25)}
+.rulebox{margin:12px 0 0;border:1px solid var(--parch2);border-radius:10px;background:rgba(255,253,247,.6)}
+.rulebox summary{cursor:pointer;padding:9px 12px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--bronze);list-style:none;display:flex;justify-content:space-between}
+.rulebox summary::-webkit-details-marker{display:none}
+.rulebox summary::after{content:"＋";letter-spacing:0}
+.rulebox[open] summary::after{content:"－"}
+.rulebox h4{margin:8px 12px 2px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.rulebox ul{margin:4px 0 10px;padding:0 14px 0 30px}
+.rulebox li{font-size:.88rem;line-height:1.45;margin:4px 0}
+.rulebox.ref{margin:8px 0}
+.rulebox.ref summary{font-size:.9rem;color:var(--ink);font-weight:700}
+.rules ul{text-align:left;margin:6px 0 0;padding-left:20px}
+.rules li{font-size:.88rem;line-height:1.4;margin:5px 0}
+.dialog .btn:not(.ghost):not(.danger){background:var(--plum2)}
+
 /* art */
 .portrait{display:flex;justify-content:center;margin:2px 0 4px}
 .portrait button,.famhead button{position:relative;padding:0;border:none;background:none;border-radius:50%}
@@ -217,7 +234,7 @@ textarea.notes{width:100%;min-height:160px;border:1px solid var(--parch2);border
 <body>
 <header class="top">
   <div class="brand"><span class="sigil">✦</span>Witchbound<small id="brandName"></small></div>
-  <button class="iconbtn" data-act="settings" aria-label="Save and settings">⚙</button>
+  <div class="hbtns"><button class="iconbtn" data-tab="rules" aria-label="Rules reference">📖</button><button class="iconbtn" data-act="settings" aria-label="Save and settings">⚙</button></div>
 </header>
 
 <main id="app"></main>
@@ -242,7 +259,7 @@ const KEY = 'witchbound-tracker-v1';
 const LOCATIONS = ['Coven Cove Village', 'Hot Hot Heights', 'Murky Marsh', 'Sinking Shore', 'Weeping Woods'];
 const DISC = 'ABCDEFGHIJKLMNOP'.split('');
 const ACH  = 'ABCDEFGHIJKLMNOPQR'.split('');
-const CAP  = { main: 12, side: 18, keywords: 50 };
+const CAP  = { main: 12, side: 24, keywords: 50 };
 const SLOT_SECTIONS = ['tools', 'spells', 'prompts', 'gifts', 'potions', 'ingredients'];
 
 const ICON = {
@@ -270,6 +287,7 @@ function fresh() {
     main: [], side: [],
     disc: {}, ach: {},
     broom: range(8).map(() => ({ scene: '', loc: '', details: '' })),
+    bookmark: '',
     notes: ''
   };
 }
@@ -341,7 +359,7 @@ function stat(key, label, note = '', extra = '') {
 function slot(path, opts = {}) {
   const o = getP(path);
   return `<div class="slot${opts.dmg && o.damaged ? ' damaged' : ''}" data-slot="${path}">
-    ${'code' in o ? `<input class="code" data-bind="${path}.code" value="${esc(o.code)}" placeholder="#" aria-label="Number" inputmode="numeric">` : ''}
+    ${'code' in o ? `<input class="code" data-bind="${path}.code" value="${esc(o.code)}" placeholder="AN" aria-label="Action Number" inputmode="numeric">` : ''}
     <input class="name" data-bind="${path}.text" value="${esc(o.text)}" placeholder="${opts.ph || 'Empty'}" aria-label="${opts.ph || 'Item'}">
     ${opts.qty ? track(path + '.qty', 3, 3, 'qty') : ''}
     ${opts.dmg ? `<label class="dmg"><input type="checkbox" data-bind="${path}.damaged"${o.damaged ? ' checked' : ''}>Damaged</label>` : ''}
@@ -353,7 +371,7 @@ function card(title, sub, body, count = '') {
 }
 
 function rules(title, lines) {
-  return `<section class="rules"><h3>${title}</h3>${lines.map(l => `<p>${l}</p>`).join('')}</section>`;
+  return `<section class="rules"><h3>${title}</h3><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul></section>`;
 }
 
 function cond(k, label, desc) {
@@ -401,6 +419,199 @@ function openPicker(kind) {
     <div class="row end"><button class="btn ghost" data-act="close">Cancel</button></div>`);
 }
 
+/* ---------- rules (paraphrased from the rulebook glossary) ---------- */
+const EYE = '👁️', HAND = '✋';
+const RULES = {
+  stats: [
+    ['Stats', [
+      'Hearts, Magic, Luck and Energy are stats. Mark and unmark bubbles to show each one’s current value.',
+      'No stat can ever go above 5.']],
+    ['Hearts', [
+      'Reni’s overall health.',
+      'Restored at the start or completion of each Main Quest, and in other ways.',
+      'Hearts are the only stat with a direct penalty at 0: read <b>entry 4000</b>, every time. Defeat is never permanent.',
+      'Tip: entry 4000 plays out the same each time, so after the first read you can note the outcome and just apply it.']],
+    ['Magic', [
+      'Used to cast Spells, and sometimes needed to make certain choices.',
+      'Restored at the start or completion of each Main Quest, and in other ways.',
+      'If you’re told to lose more Magic than you have, treat the interaction as though it never happened.']],
+    ['Luck', [
+      'Gained in several ways, but <b>not</b> restored like the other stats.',
+      'Each point can be spent to re-roll any single die once, mini-games included.',
+      'Erase as many points as you spend. There’s no limit on how many you spend at once.']]
+  ],
+  conditions: [
+    ['Conditions', [
+      'Temporary effects on Reni’s stats, gained and removed in various ways.',
+      'You can have several at once, but can’t gain one you already have.',
+      '<b>Poisoned:</b> max Hearts and Magic drop to 3. Any you’d gain above 3 is ignored.',
+      '<b>Jinxed:</b> max Luck drops to 0, so you can’t gain Luck until it’s removed.']],
+    ['Coins', [
+      'Currency for buying items and playing mini-games. Mostly earned from quests, sometimes found while exploring.',
+      'No limit on how many you can hold.',
+      'You can’t lose more Coins than you have.',
+      'Pay, Purchase, Buy and Sell always mean Coins.']]
+  ],
+  familiar: [
+    ['Energy', [
+      'Spent by Reni’s familiar to use its special ability.',
+      'Restored at the start or completion of each Main Quest, and in other ways.',
+      'If you’re told to lose more Energy than you have, treat the interaction as though it never happened.']],
+    ['Familiar ability', [
+      'Write the ability’s Action Number in the AN box. It works on POIs and Encounters.']],
+    ['Playing with kids', [
+      'A young child can take the Familiar role: name it, decide when to use its ability, and track its Energy.']]
+  ],
+  basics: [
+    ['Basic Actions', [
+      `The two Action Numbers already printed on your log: 1 ${EYE} and 2 ${HAND}. Both work on POIs, NPCs and Encounters.`,
+      `${EYE} works on every number in a scene, so it’s always worth investigating with it first.`,
+      `${HAND} is a general greeting for NPCs and a good way to learn about them.`,
+      `On a POI, ${HAND} means Reni physically touches it, so think about what you’re handling.`]],
+    ['Action Numbers (AN)', [
+      'One- or two-digit numbers gained in play, written in the box to the left of the item’s name on sheet 1.',
+      'Put the AN in front of the number you’re interacting with and read that entry. For example, AN 2 on POI 45 → entry 245.',
+      'Each AN only works on the types listed under its section. Used on anything else, there’s no entry for it.']]
+  ],
+  tools: [[null, [
+    'Tool ANs work on POIs and Encounters.',
+    'An interaction can damage a Tool: tick its Damaged circle.',
+    'Damaged Tools can’t be used until they’re repaired.']]],
+  spells: [[null, [
+    'Spell ANs work on POIs and Encounters.',
+    'Casting a Spell uses Magic.']]],
+  prompts: [[null, [
+    'Prompt ANs only work on NPCs.',
+    'Talk to an NPC by putting a Prompt AN in front of their speech-bubble number.']]],
+  gifts: [[null, [
+    'Gift ANs work on POIs, NPCs and Encounters.',
+    'The bubbles show the most of that Gift you can hold.']]],
+  inventory: [
+    'Every item belongs to a particular section of your log, given by the instruction you gain it from.',
+    'Tools and Gifts are the only items with their own Action Number.',
+    'Some items are represented by Keywords instead.',
+    'The bubbles in each space show the most of that item you can hold.',
+    'You can’t carry the same item in more than one space.'],
+  potions: [
+    'Potions can be found, bought or brewed. You can drink one at any point in the game.',
+    'Each potion’s effect is on its matching Discovery card. If you get a potion before that card, you can still drink it and look up the effect.',
+    'You can only brew after gaining the <b>Brewing Station</b> Discovery card.',
+    'Recipes are listed under each potion name on Discovery cards <b>I, J and K</b>.',
+    'To brew: remove the ingredients from your inventory, then write the potion on sheet 2.',
+    'You can brew several potions at once if you have the ingredients and the inventory space.',
+    'Brewing counts as interacting within your scene.'],
+  keywords: [[null, [
+    'Record every Keyword you gain here. If you’re told to gain one, you must record it.',
+    'You can never gain the same Keyword twice.',
+    'Keywords are never erased unless an entry tells you to.',
+    '“If you have keyword X” means you need that exact Keyword to follow the instruction below it.']]],
+  main: [[null, [
+    'The story is split into 12 Main Quests, completed in order.',
+    'When you gain one, write its name and the entry you gained it from.',
+    'When you complete one, tick it. That entry shows where the next Main Quest begins, so write that entry number in the next space.',
+    'After the second Main Quest (Mentors), you don’t have to start the next one straight away. Begin it whenever you’re ready by reading its recorded entry.',
+    'You can’t gain or complete any quest more than once.',
+    '“If you have Main Quest X” means you’ve gained it but not completed it.',
+    'Hearts, Magic and Energy are restored at the start or completion of each Main Quest.',
+    'Each Main Quest opens with exposition and often moves you to a scene in the village.']]],
+  side: [[null, [
+    'There are 24 Side Quests, though you may not finish them all in one playthrough.',
+    'They’re optional and never stop you completing Main Quests.',
+    'When you gain one, write its name and the entry you gained it from. Tick it when it’s complete.',
+    'You can’t gain or complete any quest more than once.',
+    '“If you have Side Quest X” means you’ve gained it but not completed it.']]],
+  disc: [[null, [
+    'Discovery cards are the things you find along the way. Mark each one here as you gain it.',
+    'Once gained, keep the card within reach for the rest of the game.',
+    'Some Discovery cards have “spots” (Climb, Dive, Dig and so on) you can use in scenes, as often as you like and in any order.',
+    'Reading the entry on a Discovery card counts as interacting within your scene.']]],
+  ach: [[null, [
+    'Entries award Achievements for particular choices. Mark each one as you gain it.',
+    'You can’t gain the same Achievement twice.',
+    'Every third Achievement, read <b>entry 4003</b> and choose one of several rewards.']]],
+  broom: [[null, [
+    'Broomways let you fast-travel between scenes once you’ve found them.',
+    'You can’t use a Broomway until you’ve gained its matching Discovery card.',
+    'You must be in a scene with a Broomway, and can only travel to another scene whose Broomway you’ve found and marked.',
+    'Using a Broomway counts as interacting within your scene, so some Encounters can stop you.']]],
+  scenes: [[null, [
+    'Each page of the Scene book is one scene, and you’re only ever in one. Open the book to your current scene only.',
+    'In a scene you can interact with any number or Discovery spot you can see.',
+    'Many scenes have a special rules box at the bottom. Read it every time you enter, even if you’re only passing through.',
+    'Paths to other scenes are shown as <b>M</b> followed by a two-digit number.',
+    'There are three mini-games, each on its own Scene book page. You reach them like a scene once you’ve found the path. They’re optional, and you can play as often as you can pay.',
+    'There are no set stopping points. After finishing a Main Quest is a good time to stop: put the bookmark in your current scene and close the book.',
+    'Next session, get out your cards and open the book to your bookmarked scene.']]]
+};
+
+const REFERENCE = [
+  ['Entries', [
+    'An entry is a numbered passage in the Entry book. It can continue onto another page, so keep reading until the next entry begins.',
+    'Entries hold story text, “if” statements, instructions and roll tables.']],
+  ['Entry choices', [
+    'Choices are marked <b>&gt;&gt;&gt;</b> and are optional unless the entry says otherwise.',
+    'A requirement sits directly under its choice as an “if” line. You can’t pick that choice unless you meet it.',
+    'You may read what’s under a choice before picking, but only follow it if you choose that option.']],
+  ['Entry instructions', [
+    'Instructions are marked with an arrow <b>→</b>.',
+    'If you can’t follow one, stop: don’t follow any instructions below it either. (For example, “Lose 3 Coins” when you have fewer than 3.)',
+    'An instruction that isn’t under a choice must be followed.',
+    'When there are several, follow them in order.']],
+  ['Interacting within a scene', [
+    'Using an AN on a POI or NPC.',
+    'Reading the entry on a Discovery card.',
+    'Using the Brewing Station.',
+    'Using a Broomway.']],
+  ['Points of Interest (POI)', [
+    'Any two-digit number in a scene that isn’t in a speech bubble and isn’t next to the letter M.',
+    'Put an applicable AN in front of it and read that entry.',
+    'ANs that work: Basic Actions, Tools, Spells, Familiar and Gifts.']],
+  ['NPCs', [
+    'Characters you can interact with have a speech bubble containing a two-digit number.',
+    'Put an applicable AN in front of it and read that entry.',
+    'ANs that work: Basic Actions, Prompts and Gifts.']],
+  ['Encounters', [
+    'Dangers and situations that appear when you enter a scene or as a result of an interaction.',
+    'When told to place one, take that card and lay it face up over the scene page.',
+    'Encounters have a two-digit number. Interact with them using ANs from Basic Actions, Tools, Spells, Familiar or Gifts.',
+    'They can only be resolved by interacting with them. Once resolved, or when you leave the scene, remove the card.',
+    'Most have their own rules for leaving the scene without resolving them.',
+    'Some interactions are dangerous. Others give a bonus that helps you with the rest.']],
+  ['Advantage', [
+    'Some interactions with an Encounter grant you Advantage against it.',
+    'Take the Advantage card from the set-aside materials and place it next to the Encounter.',
+    'Discard it to re-roll up to 3 dice during an interaction with that Encounter.']],
+  ['Dice rolling', [
+    'There are six dice: 3 green and 3 purple. The colours only help you tell dice apart at a particular moment.',
+    'Entries tell you to roll either 3 dice or 1 die.',
+    '<b>3 dice:</b> roll them together. Each die showing the number in brackets or higher is a success. Some results need more than one success. For example, “Roll 3 dice (each 3+ is a success)” and rolling 3, 3, 1 gives two successes.',
+    '<b>1 die:</b> the entry lists the outcome for each result.',
+    'Mini-games use dice in their own ways. Their rules are on the scene page.',
+    'Spend Luck to re-roll a single die. Discard Advantage to re-roll up to 3.']],
+  ['Player defeat', [
+    'Whenever your Hearts drop to 0, read <b>entry 4000</b>. Defeat is never permanent.']],
+  ['Multiple players', [
+    'There’s only one main character, but the game works well co-operatively. Roles you can split up:',
+    '<b>Storyteller:</b> finds and reads entries in the Entry book.',
+    '<b>Bookkeeper:</b> keeps the player log.',
+    '<b>Explorer:</b> flips through the Scene book and studies the scenes.',
+    '<b>Familiar:</b> names the familiar, decides when to use its ability, and tracks its Energy.',
+    'Take turns deciding which items to use, which choices to make, and who plays the mini-games.']],
+  ['Tips', [
+    `${EYE} works on every number in a scene, so investigate with it first.`,
+    `${HAND} is a good greeting for NPCs. On a POI it means physically touching the thing, so be careful.`,
+    'Encounters can be dangerous, so think before you act. Some interactions even make the others easier.',
+    'Stuck? Hints and help are at <a href="https://www.witchboundgame.com" target="_blank" rel="noopener">witchboundgame.com</a>.']]
+];
+
+const openRules = new Set();
+function ruleList(items) { return `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`; }
+function rulebox(key, label = 'Rules') {
+  const secs = RULES[key];
+  return `<details class="rulebox" data-rk="${key}"${openRules.has(key) ? ' open' : ''}><summary>${label}</summary>
+    ${secs.map(([h, items]) => (h ? `<h4>${h}</h4>` : '') + ruleList(items)).join('')}</details>`;
+}
+
 /* ---------- views ---------- */
 const VIEWS = {
   witch() {
@@ -410,6 +621,8 @@ const VIEWS = {
       + stat('magic', 'Magic')
       + stat('luck', 'Luck', 'Spend one point of Luck to re-roll a single die.',
           `<button class="btn small" data-act="spendluck"${S.luck > 0 ? '' : ' disabled'}>Spend 1 Luck · re-roll</button>`)
+      + `<div class="center"><button class="btn small ghost" data-act="restore">↺ Main Quest restore: refill Hearts, Magic &amp; Energy</button></div>`
+      + rulebox('stats', 'Stat rules')
       + `<h3 class="mini">Conditions</h3><div class="conds">`
       + cond('poisoned', 'Poisoned', 'While poisoned, your max Hearts and Magic are reduced to 3')
       + cond('jinxed', 'Jinxed', 'While Jinxed, your max Luck is reduced to 0')
@@ -418,14 +631,16 @@ const VIEWS = {
           <button data-act="coin" data-d="-1" aria-label="One less coin">−</button>
           <input type="number" min="0" inputmode="numeric" data-bind="coins" data-num value="${S.coins}" aria-label="Coins">
           <button data-act="coin" data-d="1" aria-label="One more coin">+</button>
-        </div>`)
+        </div>`
+      + rulebox('conditions', 'Condition &amp; Coin rules'))
     + card('Familiar', '',
         `<div class="famhead"><button data-act="pick" data-kind="cat" aria-label="Change familiar portrait"><img src="${pic('cat')}" alt="Familiar"><span class="swap">Change</span></button>
            <label class="field"><span>Name</span><input data-bind="familiar.name" value="${esc(S.familiar.name)}" placeholder="Name your familiar"></label></div>
          <div class="stat stat-energy"><div class="stat-icon">${ICON.energy}</div><div class="stat-body">
            <div class="stat-label">Energy<span class="num">${S.familiar.energy} / 5</span></div>${track('familiar.energy', 5, 5, 'energy')}</div></div>
          <p class="sub" style="margin-top:10px">Can be used to interact with POIs &amp; Encounters</p>
-         ${slot('familiar', { ph: 'Familiar ability' })}`);
+         ${slot('familiar', { ph: 'Familiar ability' })}`
+      + rulebox('familiar'));
   },
 
   kit() {
@@ -433,48 +648,44 @@ const VIEWS = {
         `<div class="basics">
            <div class="basic"><span class="bn">1</span><span class="bi" role="img" aria-label="Eye">👁️</span></div>
            <div class="basic"><span class="bn">2</span><span class="bi" role="img" aria-label="Hand">✋</span></div>
-         </div>`)
+         </div>` + rulebox('basics', 'Rules · Action Numbers'))
     + card('Tools', 'Can be used to interact with POIs &amp; Encounters',
         S.tools.map((_, i) => slot('tools.' + i, { dmg: 1, ph: 'Tool' })).join('')
-        + '<p class="hint center">Damaged Tools cannot be used until they are repaired.</p>')
+        + '<p class="hint center">Damaged Tools cannot be used until they are repaired.</p>' + rulebox('tools'))
     + card('Spells', 'Can be used to interact with POIs &amp; Encounters',
-        S.spells.map((_, i) => slot('spells.' + i, { ph: 'Spell' })).join(''))
+        S.spells.map((_, i) => slot('spells.' + i, { ph: 'Spell' })).join('') + rulebox('spells'))
     + card('Prompts', 'Can be used to interact with NPCs',
-        S.prompts.map((_, i) => slot('prompts.' + i, { ph: 'Prompt' })).join(''))
+        S.prompts.map((_, i) => slot('prompts.' + i, { ph: 'Prompt' })).join('') + rulebox('prompts'))
     + card('Gifts', 'Can be used to interact with POIs, NPCs &amp; Encounters',
-        S.gifts.map((_, i) => slot('gifts.' + i, { qty: 1, ph: 'Gift' })).join(''))
-    + rules('Inventory Rules', [
-        'The bubbles in each space represent the max quantity you can hold of that particular item.',
-        'You cannot carry the same item in multiple spaces.']);
+        S.gifts.map((_, i) => slot('gifts.' + i, { qty: 1, ph: 'Gift' })).join('') + rulebox('gifts'))
+    + rules('Inventory Rules', RULES.inventory);
   },
 
   brew() {
     const kws = S.keywords.map((k, i) => ({ k, i })).sort((a, b) => a.k.localeCompare(b.k));
-    return rules('Potion Rules', [
-        'You can only brew a potion after acquiring the Brewing Station Discovery card.',
-        'Potion brewing rules can be found in the rules glossary.',
-        'If you obtain a potion before acquiring these cards, you can still consume it and refer to the card for its effects.',
-        'You may consume a potion at any point during the game.'])
+    return rules('Potion Rules', RULES.potions)
     + card('Potions', '', S.potions.map((_, i) => slot('potions.' + i, { qty: 1, ph: 'Potion' })).join(''))
-    + card('Ingredients', '', S.ingredients.map((_, i) => slot('ingredients.' + i, { qty: 1, ph: 'Ingredient' })).join(''))
+    + card('Ingredients', 'Recipes are on Discovery cards I, J &amp; K', S.ingredients.map((_, i) => slot('ingredients.' + i, { qty: 1, ph: 'Ingredient' })).join(''))
     + card('Keywords', 'Type to search what you have, or add a new one',
         `<form class="addrow" data-form="kw"><input name="kw" placeholder="Keyword…" autocomplete="off" autocapitalize="none"><button class="btn"${S.keywords.length >= CAP.keywords ? ' disabled' : ''}>Add</button></form>
          <div class="chips">${kws.map(({ k, i }) =>
            `<span class="chip" data-k="${esc(k.toLowerCase())}">${esc(k)}<button data-act="delkw" data-i="${i}" aria-label="Remove ${esc(k)}">×</button></span>`).join('')}</div>
-         ${kws.length ? '' : '<p class="empty">No keywords yet.</p>'}`, `${S.keywords.length}/${CAP.keywords}`);
+         ${kws.length ? '' : '<p class="empty">No keywords yet.</p>'}` + rulebox('keywords'), `${S.keywords.length}/${CAP.keywords}`);
   },
 
   quests() {
     const n = Object.keys(S.ach).length;
-    return card('Main Quests', '', questList('main'), `${S.main.length}/${CAP.main}`)
-    + card('Side Quests', '', questList('side'), `${S.side.length}/${CAP.side}`)
-    + card('Discoveries', 'If you gain any of the following Discovery cards during play, mark the corresponding bubble. Collect these cards each time you play.', letters('disc', DISC))
+    return card('Main Quests', '', questList('main') + rulebox('main'), `${S.main.length}/${CAP.main}`)
+    + card('Side Quests', '', questList('side') + rulebox('side'), `${S.side.length}/${CAP.side}`)
+    + card('Discoveries', 'If you gain any of the following Discovery cards during play, mark the corresponding bubble. Collect these cards each time you play.', letters('disc', DISC) + rulebox('disc'))
     + card('Achievements', 'If you gain any of the following achievements during play, mark the corresponding bubble.',
-        letters('ach', ACH) + `<p class="callout">Each time you gain 3 Achievements: <b>READ ENTRY 4003</b><br><span class="hint">${n} gained so far</span></p>`);
+        letters('ach', ACH) + `<p class="callout">Each time you gain 3 Achievements: <b>READ ENTRY 4003</b><br><span class="hint">${n} gained so far</span></p>` + rulebox('ach'));
   },
 
   island() {
     return `<a class="map" href="img/map.jpg" target="_blank" rel="noopener"><img src="img/map.jpg" alt="Map of Coven Cove: Weeping Woods, Murky Marsh, Sinking Shore, Hot Hot Heights and Coven Cove Village"><span>Tap to zoom</span></a>`
+    + card('Bookmark', 'Where you stopped last session',
+        `<div class="addrow"><input data-bind="bookmark" value="${esc(S.bookmark)}" placeholder="Current scene, e.g. Murky Marsh 14" aria-label="Current scene"></div>` + rulebox('scenes', 'Scene rules'))
     + card('Broomways', 'If you find a Broomway in your scene, record the scene number, location, and any additional details in one of the spaces below. You can interact with a Broomway to move to any other discovered Broomway.',
         S.broom.map((b, i) => `<div class="broom">
           <span class="bnum">${i + 1}</span>
@@ -482,10 +693,20 @@ const VIEWS = {
           <label>Location<input data-bind="broom.${i}.loc" value="${esc(b.loc)}" list="locs" autocomplete="off"></label>
           <textarea rows="1" data-bind="broom.${i}.details" placeholder="Details">${esc(b.details)}</textarea>
         </div>`).join('')
-        + `<datalist id="locs">${LOCATIONS.map(l => `<option value="${l}">`).join('')}</datalist>`)
+        + `<datalist id="locs">${LOCATIONS.map(l => `<option value="${l}">`).join('')}</datalist>` + rulebox('broom'))
     + card('Notes', '', `<textarea class="notes" data-bind="notes" placeholder="Anything else worth remembering…">${esc(S.notes)}</textarea>`);
+  },
+
+  rules() {
+    return card('Rules Reference', 'The general rules. Section rules sit under each part of your log.',
+        `<div class="addrow"><input id="ruleSearch" type="search" placeholder="Search the rules…" autocomplete="off"></div>
+         <div class="reflist">${REFERENCE.map(([h, items], i) =>
+           `<details class="rulebox ref" data-rk="ref${i}"${openRules.has('ref' + i) ? ' open' : ''}><summary>${h}</summary>${ruleList(items)}</details>`).join('')}</div>
+         <p class="hint center" style="margin-top:12px">Rules for each section are paraphrased from the rulebook glossary.</p>`);
   }
 };
+
+function restore() { S.hearts = maxOf('hearts'); S.magic = maxOf('magic'); S.familiar.energy = 5; }
 
 /* ---------- render ---------- */
 const app = document.getElementById('app');
@@ -502,7 +723,7 @@ function checkDups() {
 function render() {
   if (!VIEWS[S.tab]) S.tab = 'witch';
   app.innerHTML = VIEWS[S.tab]();
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
   document.getElementById('brandName').textContent = S.name ? '· ' + S.name : '';
   app.querySelectorAll('textarea').forEach(grow);
   checkDups();
@@ -519,8 +740,8 @@ const modal = document.getElementById('modal');
 let pending = null;
 function openModal(html) { modal.innerHTML = `<div class="dialog" role="dialog" aria-modal="true">${html}</div>`; modal.hidden = false; }
 function closeModal() { modal.hidden = true; modal.innerHTML = ''; pending = null; }
-function confirmBox(msg, okLabel, fn) {
-  openModal(`<p>${msg}</p><div class="row end"><button class="btn ghost" data-act="close">Cancel</button><button class="btn danger" data-act="ok">${okLabel}</button></div>`);
+function confirmBox(msg, okLabel, fn, okClass = 'danger', cancelLabel = 'Cancel') {
+  openModal(`<p>${msg}</p><div class="row end"><button class="btn ghost" data-act="close">${cancelLabel}</button><button class="btn ${okClass}" data-act="ok">${okLabel}</button></div>`);
   pending = fn;
 }
 function openSettings() {
@@ -560,7 +781,10 @@ document.addEventListener('click', e => {
       if (S.luck > 0) { S.luck--; save(); render(); toast('🍀 Luck spent — re-roll one die'); }
       break;
     case 'coin':
+      if (+d.d < 0 && (+S.coins || 0) <= 0) { toast('You can’t lose more Coins than you have'); break; }
       S.coins = Math.max(0, (+S.coins || 0) + (+d.d)); save(); render(); break;
+    case 'restore':
+      restore(); save(); render(); toast('↺ Hearts, Magic &amp; Energy restored'); break;
     case 'let': {
       const on = !S[d.key][d.l];
       if (on) S[d.key][d.l] = true; else delete S[d.key][d.l];
@@ -578,7 +802,7 @@ document.addEventListener('click', e => {
     }
     case 'delkw': {
       const k = S.keywords[+d.i];
-      confirmBox(`Remove the keyword “${esc(k)}”?`, 'Remove', () => { S.keywords.splice(+d.i, 1); save(); render(); });
+      confirmBox(`Remove the keyword “${esc(k)}”?<br><span class="hint">Keywords are never erased unless an entry tells you to.</span>`, 'Remove', () => { S.keywords.splice(+d.i, 1); save(); render(); });
       break;
     }
     case 'pick': openPicker(d.kind); break;
@@ -611,7 +835,14 @@ function onBind(el) {
   let v = el.type === 'checkbox' ? el.checked : el.value;
   if ('num' in el.dataset) v = Math.max(0, parseInt(v, 10) || 0);
   setP(p, v); save();
-  if (el.type === 'checkbox') { render(); return; }
+  if (el.type === 'checkbox') {
+    render();
+    if (/^main\.\d+\.done$/.test(p) && v) {
+      confirmBox('Main Quest complete! Hearts, Magic and Energy are restored at the completion of each Main Quest.',
+        'Restore now', () => { restore(); save(); render(); toast('↺ Hearts, Magic &amp; Energy restored'); }, '', 'Not now');
+    }
+    return;
+  }
   if (el.tagName === 'TEXTAREA') grow(el);
   if (p === 'name') document.getElementById('brandName').textContent = S.name ? '· ' + S.name : '';
   checkDups();
@@ -619,11 +850,23 @@ function onBind(el) {
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.type !== 'checkbox') onBind(el);
+  if (el.id === 'ruleSearch') {
+    const q = el.value.trim().toLowerCase();
+    app.querySelectorAll('.reflist details').forEach(d => {
+      const hit = !q || d.textContent.toLowerCase().includes(q);
+      d.style.display = hit ? '' : 'none'; d.open = !!q && hit;
+    });
+    return;
+  }
   if (el.name === 'kw') {
     const q = el.value.trim().toLowerCase();
     app.querySelectorAll('.chip').forEach(c => { c.style.display = !q || c.dataset.k.includes(q) ? '' : 'none'; });
   }
 });
+document.addEventListener('toggle', e => {
+  const k = e.target.dataset && e.target.dataset.rk; if (!k) return;
+  if (e.target.open) openRules.add(k); else openRules.delete(k);
+}, true);
 document.addEventListener('change', e => { if (e.target.type === 'checkbox') onBind(e.target); });
 
 document.addEventListener('submit', e => {
