@@ -664,21 +664,21 @@ const VIEWS = {
   },
 
   brew() {
-    const kws = S.keywords.map((k, i) => ({ k, i })).sort((a, b) => a.k.localeCompare(b.k));
     return rules('Potion Rules', RULES.potions)
     + card('Potions', '', S.potions.map((_, i) => slot('potions.' + i, { qty: 1, ph: 'Potion' })).join(''))
-    + card('Ingredients', 'Recipes are on Discovery cards I, J &amp; K', S.ingredients.map((_, i) => slot('ingredients.' + i, { qty: 1, ph: 'Ingredient' })).join(''))
-    + card('Keywords', 'Type to search what you have, or add a new one',
-        `<form class="addrow" data-form="kw"><input name="kw" placeholder="Keyword…" autocomplete="off" autocapitalize="none"><button class="btn"${S.keywords.length >= CAP.keywords ? ' disabled' : ''}>Add</button></form>
-         <div class="chips">${kws.map(({ k, i }) =>
-           `<span class="chip" data-k="${esc(k.toLowerCase())}">${esc(k)}<button data-act="delkw" data-i="${i}" aria-label="Remove ${esc(k)}">×</button></span>`).join('')}</div>
-         ${kws.length ? '' : '<p class="empty">No keywords yet.</p>'}` + rulebox('keywords'), `${S.keywords.length}/${CAP.keywords}`);
+    + card('Ingredients', 'Recipes are on Discovery cards I, J &amp; K', S.ingredients.map((_, i) => slot('ingredients.' + i, { qty: 1, ph: 'Ingredient' })).join(''));
   },
 
   quests() {
     const n = Object.keys(S.ach).length;
+    const kws = S.keywords.map((k, i) => ({ k, i })).sort((a, b) => a.k.localeCompare(b.k));
     return card('Main Quests', '', questList('main') + rulebox('main'), `${S.main.length}/${CAP.main}`)
     + card('Side Quests', '', questList('side') + rulebox('side'), `${S.side.length}/${CAP.side}`)
+    + card('Keywords', 'Type to search what you have, or add a new one',
+        `<form class="addrow" data-form="kw"><input name="kw" placeholder="Keyword…" autocomplete="off" autocapitalize="none"><button class="btn"${S.keywords.length >= CAP.keywords ? ' disabled' : ''}>Add</button></form>
+         <div class="chips">${kws.map(({ k, i }) =>
+           `<span class="chip" data-k="${esc(k.toLowerCase())}">${esc(k)}<button data-act="delkw" data-i="${i}" aria-label="Remove ${esc(k)}">×</button></span>`).join('')}</div>
+         ${kws.length ? '' : '<p class="empty">No keywords yet.</p>'}` + rulebox('keywords'), `${S.keywords.length}/${CAP.keywords}`)
     + card('Discoveries', 'If you gain any of the following Discovery cards during play, mark the corresponding bubble. Collect these cards each time you play.', letters('disc', DISC) + rulebox('disc'))
     + card('Achievements', 'If you gain any of the following achievements during play, mark the corresponding bubble.',
         letters('ach', ACH) + `<p class="callout">Each time you gain 3 Achievements: <b>READ ENTRY 4003</b><br><span class="hint">${n} gained so far</span></p>` + rulebox('ach'));

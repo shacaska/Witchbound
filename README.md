@@ -10,8 +10,8 @@ A pencil-free, eraser-free version of the **Witchbound** player sheets. Open it 
 |---|---|---|
 | **Witch** | Character sheet (left side) | Hearts, Magic and Luck bubbles · Poisoned and Jinxed conditions (they lock the max bubbles automatically) · Coins counter · Familiar name, Energy and ability slot |
 | **Kit** | Character sheet (right side) | Basic Actions 1 and 2 · 3 Tools with a Damaged toggle · 4 Spells · 6 Prompts · 2 Gifts with quantity bubbles |
-| **Brew** | Sheet 2 | 7 Potions and 14 Ingredients with quantity bubbles · Keywords (50), sorted A–Z and searchable as you type |
-| **Quests** | Quest sheets | Main Quests (12) and Side Quests (24) with entry number, notes and completed tick · Discoveries A–P · Achievements A–R |
+| **Brew** | Sheet 2 | 7 Potions and 14 Ingredients with quantity bubbles |
+| **Quests** | Quest sheets + Sheet 2 | Main Quests (12) and Side Quests (24) with entry number, notes and completed tick · Keywords (50), sorted A–Z and searchable as you type · Discoveries A–P · Achievements A–R |
 | **Island** | Coven Cove map | 8 Broomway records (scene, location, details) · a free notes area |
 
 ### Rules where you need them
