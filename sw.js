@@ -1,6 +1,6 @@
 // Network-first cache so the tracker still opens at the table with no signal,
 // while updates you push to GitHub show up the next time you're online.
-const CACHE = 'witchbound-v5';
+const CACHE = 'witchbound-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './img/map.jpg', './img/reni.png', './img/familiar.png'];
 

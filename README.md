@@ -30,7 +30,11 @@ Every section has a collapsible **Rules** box with the glossary rules that apply
 
 ### Saving
 
-Progress saves automatically in the browser you're using. Use **⚙ → Export save file** to back up a campaign or move it to another device, then **Import** it there. **Start a new game** wipes the sheets, and asks you first.
+Progress saves automatically after every change. The dot on **💾** in the header is green when everything's saved and amber while saving. Tap 💾 to save on demand.
+
+- **Several windows are safe:** if the tracker is open in more than one place, such as a Chrome tab and the home-screen app, they stay in sync. A window only writes when you've changed something in it, and never overwrites newer progress saved by another window.
+- **Backups:** a snapshot is kept every 10 minutes of play and every time you tap 💾. To roll back, go to **⚙ → Restore an earlier save** (the last 25 are kept).
+- **Export / Import** in ⚙ moves a campaign to another device. **Start a new game** wipes the sheets, but backs them up first.
 
 ## Turn on GitHub Pages
 
